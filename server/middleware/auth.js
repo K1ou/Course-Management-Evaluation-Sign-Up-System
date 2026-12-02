@@ -23,11 +23,12 @@ const authenticateToken = (req, res, next) => {
         const decoded = verifyToken(token);
         req.user = decoded; // Attach user info to request
         
-        console.log(`[Auth] Token verified for user: ${decoded.username} (${decoded.role})`);
+        console.log(`[Auth] Token verified for user: ${decoded.email} (${decoded.role})`);
         next();
     } catch (error) {
         console.log(`[Auth] Token verification failed: ${error.message}`);
-        return res.status(403).json({ 
+        // 401: the credentials are missing/invalid/expired (403 is reserved for insufficient permissions)
+        return res.status(401).json({ 
             success: false,
             error: error.message 
         });
@@ -94,7 +95,7 @@ const optionalAuth = (req, res, next) => {
     try {
         const decoded = verifyToken(token);
         req.user = decoded;
-        console.log(`[Auth] Optional auth: Token verified for ${decoded.username}`);
+        console.log(`[Auth] Optional auth: Token verified for ${decoded.email}`);
     } catch (error) {
         console.log(`[Auth] Invalid token in optional auth: ${error.message}`);
         req.user = null;

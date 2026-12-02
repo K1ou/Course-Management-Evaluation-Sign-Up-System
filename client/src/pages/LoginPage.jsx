@@ -1,7 +1,7 @@
 // Login Page - Part 1.a (2 points)
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
 import './LoginPage.css';
 
 const LoginPage = () => {
@@ -46,7 +46,7 @@ const LoginPage = () => {
   return (
     <div className="login-container">
       <div className="login-card">
-        <h1>Lab Sign-up Sheet Manager</h1>
+        <h1>Course Management System</h1>
         <p className="subtitle">Sign in to continue</p>
 
         {error && <div className="error-message">{error}</div>}

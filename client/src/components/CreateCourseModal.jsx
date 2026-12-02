@@ -5,8 +5,9 @@ import { useState, useEffect } from 'react';
 import { teacherAPI } from '../services/api';
 import './Modal.css';
 
-const CreateCourseModal = ({ onClose, onSuccess, userRole }) => {
+const CreateCourseModal = ({ onClose, onSuccess }) => {
     const [formData, setFormData] = useState({
+        courseCode: '',
         termCode: '',
         courseName: '',
         section: '',
@@ -40,7 +41,9 @@ const CreateCourseModal = ({ onClose, onSuccess, userRole }) => {
     }, []);
 
     const handleChange = (e) => {
-        const { name, value } = e.target;
+        const { name } = e.target;
+        // Course codes are always uppercase (e.g. ABC1234)
+        const value = name === 'courseCode' ? e.target.value.toUpperCase() : e.target.value;
         setFormData(prev => ({ ...prev, [name]: value }));
         
         // Clear error for this field
@@ -51,6 +54,13 @@ const CreateCourseModal = ({ onClose, onSuccess, userRole }) => {
 
     const validate = () => {
         const newErrors = {};
+
+        // Course Code validation (required, 3 uppercase letters + 4 digits)
+        if (!formData.courseCode.trim()) {
+            newErrors.courseCode = 'Course code is required';
+        } else if (!/^[A-Z]{3}[0-9]{4}$/.test(formData.courseCode)) {
+            newErrors.courseCode = 'Course code must be 3 uppercase letters followed by 4 digits (e.g., ABC1234)';
+        }
 
         // Term Code validation (required, 1-9999)
         if (!formData.termCode.trim()) {
@@ -106,6 +116,7 @@ const CreateCourseModal = ({ onClose, onSuccess, userRole }) => {
         try {
             // Convert section to number for API
             const payload = {
+                courseCode: formData.courseCode.trim(),
                 termCode: parseInt(formData.termCode),
                 courseName: formData.courseName.trim(),
                 section: parseInt(formData.section),
@@ -116,7 +127,7 @@ const CreateCourseModal = ({ onClose, onSuccess, userRole }) => {
             const response = await teacherAPI.createCourse(payload);
 
             if (response.data.success) {
-                alert(`Course created successfully!\n\nCourse: ${response.data.data.courseName}\nTerm: ${response.data.data.termCode}\nSection: ${response.data.data.section}\nTeacher: ${formData.teacherId}`);
+                alert(`Course created successfully!\n\nCourse: ${response.data.data.courseCode} - ${response.data.data.courseName}\nTerm: ${response.data.data.termCode}\nSection: ${response.data.data.section}\nTeacher: ${formData.teacherId}`);
                 onSuccess();
             } else {
                 alert(`Failed to create course: ${response.data.error || 'Unknown error'}`);
@@ -156,6 +167,28 @@ const CreateCourseModal = ({ onClose, onSuccess, userRole }) => {
                     </div>
 
                     <form onSubmit={handleSubmitClick} className="modal-form">
+                        {/* Course Code */}
+                        <div className="form-group">
+                            <label htmlFor="courseCode">
+                                Course Code <span className="required">*</span>
+                            </label>
+                            <input
+                                type="text"
+                                id="courseCode"
+                                name="courseCode"
+                                value={formData.courseCode}
+                                onChange={handleChange}
+                                placeholder="e.g., ABC1234"
+                                className={errors.courseCode ? 'error' : ''}
+                                disabled={submitting}
+                                maxLength="7"
+                            />
+                            {errors.courseCode && (
+                                <span className="error-message">{errors.courseCode}</span>
+                            )}
+                            <span className="field-hint">3 uppercase letters followed by 4 digits (e.g., ABC1234)</span>
+                        </div>
+
                         {/* Term Code */}
                         <div className="form-group">
                             <label htmlFor="termCode">
@@ -279,6 +312,10 @@ const CreateCourseModal = ({ onClose, onSuccess, userRole }) => {
                         <h3>Confirm Create Course</h3>
                         <p>Are you sure you want to create this course with the following details?</p>
                         <div className="confirm-details">
+                            <div className="detail-row">
+                                <strong>Course Code:</strong>
+                                <span>{formData.courseCode}</span>
+                            </div>
                             <div className="detail-row">
                                 <strong>Term Code:</strong>
                                 <span>{formData.termCode}</span>

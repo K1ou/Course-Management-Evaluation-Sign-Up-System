@@ -1,6 +1,6 @@
 // Protected Route Component - Handles route authentication and authorization
 import { Navigate, useLocation } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
 
 // Component to protect routes that require authentication
 export const ProtectedRoute = ({ children, requireRole }) => {

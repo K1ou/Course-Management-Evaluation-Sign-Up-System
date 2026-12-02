@@ -1,7 +1,7 @@
 // Admin Users Management Page
 // Requirement: 5.b - Admin can add/remove TAs (change user roles)
 // Requirement: 5.c - Admin can reset user passwords
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { adminAPI } from '../services/api';
 import RoleChangeModal from '../components/RoleChangeModal';
 import PasswordResetModal from '../components/PasswordResetModal';
@@ -9,7 +9,6 @@ import './AdminUsersPage.css';
 
 const AdminUsersPage = () => {
   const [users, setUsers] = useState([]);
-  const [filteredUsers, setFilteredUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   
@@ -30,18 +29,19 @@ const AdminUsersPage = () => {
     students: 0,
   });
 
-  // Fetch all users on component mount
-  useEffect(() => {
-    fetchUsers();
+  // Calculate user statistics
+  const calculateStats = useCallback((usersData) => {
+    const stats = {
+      total: usersData.length,
+      admins: usersData.filter(u => u.role === 'admin').length,
+      teachers: usersData.filter(u => u.role === 'teacher').length,
+      students: usersData.filter(u => u.role === 'student').length,
+    };
+    setStats(stats);
   }, []);
 
-  // Filter users when search or filter changes
-  useEffect(() => {
-    filterUsers();
-  }, [searchTerm, roleFilter, users]);
-
   // Fetch users from backend
-  const fetchUsers = async () => {
+  const fetchUsers = useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
@@ -60,21 +60,15 @@ const AdminUsersPage = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [calculateStats]);
 
-  // Calculate user statistics
-  const calculateStats = (usersData) => {
-    const stats = {
-      total: usersData.length,
-      admins: usersData.filter(u => u.role === 'admin').length,
-      teachers: usersData.filter(u => u.role === 'teacher').length,
-      students: usersData.filter(u => u.role === 'student').length,
-    };
-    setStats(stats);
-  };
+  // Fetch all users on component mount
+  useEffect(() => {
+    fetchUsers();
+  }, [fetchUsers]);
 
-  // Filter users based on search term and role filter
-  const filterUsers = () => {
+  // Users matching the current search term and role filter
+  const filteredUsers = useMemo(() => {
     let filtered = [...users];
 
     // Apply search filter
@@ -93,8 +87,8 @@ const AdminUsersPage = () => {
       filtered = filtered.filter(user => user.role === roleFilter);
     }
 
-    setFilteredUsers(filtered);
-  };
+    return filtered;
+  }, [users, searchTerm, roleFilter]);
 
   // Handle role change button click
   const handleChangeRole = (user) => {

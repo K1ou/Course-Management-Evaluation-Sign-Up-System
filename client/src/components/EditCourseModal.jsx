@@ -7,6 +7,7 @@ import './Modal.css';
 
 const EditCourseModal = ({ course, onClose, onSuccess }) => {
     const [formData, setFormData] = useState({
+        courseCode: '',
         termCode: '',
         courseName: '',
         section: ''
@@ -21,6 +22,7 @@ const EditCourseModal = ({ course, onClose, onSuccess }) => {
         if (course) {
             // Load course data
             setFormData({
+                courseCode: course.courseCode || '',
                 termCode: course.termCode?.toString() || '',
                 courseName: course.courseName || '',
                 section: course.section?.toString() || ''
@@ -33,7 +35,9 @@ const EditCourseModal = ({ course, onClose, onSuccess }) => {
     }, [course]);
 
     const handleChange = (e) => {
-        const { name, value } = e.target;
+        const { name } = e.target;
+        // Course codes are always uppercase (e.g. ABC1234)
+        const value = name === 'courseCode' ? e.target.value.toUpperCase() : e.target.value;
         setFormData(prev => ({ ...prev, [name]: value }));
         
         // Clear error for this field
@@ -44,6 +48,13 @@ const EditCourseModal = ({ course, onClose, onSuccess }) => {
 
     const validate = () => {
         const newErrors = {};
+
+        // Course Code validation (always editable; 3 uppercase letters + 4 digits)
+        if (!formData.courseCode.trim()) {
+            newErrors.courseCode = 'Course code is required';
+        } else if (!/^[A-Z]{3}[0-9]{4}$/.test(formData.courseCode)) {
+            newErrors.courseCode = 'Course code must be 3 uppercase letters followed by 4 digits (e.g., ABC1234)';
+        }
 
         // Term Code validation (only if editable)
         if (!hasSignupSheets) {
@@ -98,6 +109,7 @@ const EditCourseModal = ({ course, onClose, onSuccess }) => {
         try {
             // Prepare payload based on what's editable
             const payload = {
+                courseCode: formData.courseCode.trim(),
                 courseName: formData.courseName.trim()
             };
 
@@ -160,12 +172,34 @@ const EditCourseModal = ({ course, onClose, onSuccess }) => {
                             <strong>Limited Editing</strong>
                             <p>
                                 This course has associated signup sheets. 
-                                Only the course name can be modified.
+                                Only the course code and course name can be modified.
                             </p>
                         </div>
                     )}
 
                     <form onSubmit={handleSubmitClick} className="modal-form">
+                        {/* Course Code */}
+                        <div className="form-group">
+                            <label htmlFor="courseCode">
+                                Course Code <span className="required">*</span>
+                            </label>
+                            <input
+                                type="text"
+                                id="courseCode"
+                                name="courseCode"
+                                value={formData.courseCode}
+                                onChange={handleChange}
+                                placeholder="e.g., ABC1234"
+                                className={errors.courseCode ? 'error' : ''}
+                                disabled={submitting}
+                                maxLength="7"
+                            />
+                            {errors.courseCode && (
+                                <span className="error-message">{errors.courseCode}</span>
+                            )}
+                            <span className="field-hint">3 uppercase letters followed by 4 digits (e.g., ABC1234)</span>
+                        </div>
+
                         {/* Term Code */}
                         <div className="form-group">
                             <label htmlFor="termCode">
@@ -269,6 +303,10 @@ const EditCourseModal = ({ course, onClose, onSuccess }) => {
                         <h3>Confirm Update</h3>
                         <p>Are you sure you want to update this course with the following details?</p>
                         <div className="confirm-details">
+                            <div className="detail-row">
+                                <strong>Course Code:</strong>
+                                <span>{formData.courseCode}</span>
+                            </div>
                             {!hasSignupSheets && (
                                 <>
                                     <div className="detail-row">

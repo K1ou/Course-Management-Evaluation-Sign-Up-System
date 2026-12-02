@@ -36,9 +36,11 @@ apiClient.interceptors.response.use(
       const errorData = error.response?.data;
       const isPasswordError = errorData?.field === 'currentPassword' || 
                               errorData?.error?.includes('password');
+      // A failed login is a normal validation result, not an expired session
+      const isLoginRequest = error.config?.url?.includes('/auth/login');
       
       // Only auto-logout for authentication errors (invalid/expired token)
-      if (!isPasswordError) {
+      if (!isPasswordError && !isLoginRequest) {
         console.log('Token invalid/expired - logging out');
         localStorage.removeItem('token');
         localStorage.removeItem('user');

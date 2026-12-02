@@ -4,6 +4,7 @@ const router = express.Router();
 const bcrypt = require('bcrypt');
 const { generateToken } = require('../auth/jwt');
 const dataManager = require('../utils/dataManager');
+const { loginLimiter } = require('../middleware/rateLimit');
 
 // ============================================================================
 // Application Information Routes
@@ -226,32 +227,20 @@ router.get('/signup-sheets/search', async (req, res) => {
 // Authentication Routes
 // ============================================================================
 
-// POST /api/open/auth/register - Register new user
-router.post('/auth/register', (req, res) => {
-    console.log('[OPEN] POST /api/open/auth/register');
-    console.log('  Body:', req.body);
-    
-    res.json({
-        success: true,
-        message: 'Registration endpoint - Implementation pending',
-        data: { userId: 'test-user-id', username: req.body.username }
-    });
-});
-
 // POST /api/open/auth/login - User login
 /**
  * User Login
  * Implements: Test 1.a.i, 1.a.ii, 1.a.iii
  * 
  * @route POST /api/open/auth/login
- * @access Public
+ * @access Public (rate limited, see middleware/rateLimit.js)
  * 
  * @param {string} email - User email
  * @param {string} password - User password
  * 
  * @returns {object} User info and JWT token
  */
-router.post('/auth/login', async (req, res) => {
+router.post('/auth/login', loginLimiter, async (req, res) => {
     console.log('[OPEN] POST /api/open/auth/login');
     
     try {
@@ -364,55 +353,9 @@ router.post('/auth/login', async (req, res) => {
     }
 });
 
-// POST /api/open/auth/logout - User logout
-router.post('/auth/logout', (req, res) => {
-    console.log('[OPEN] POST /api/open/auth/logout');
-    
-    res.json({
-        success: true,
-        message: 'Logout endpoint - Implementation pending'
-    });
-});
-
-// GET /api/open/auth/validate - Validate token
-router.get('/auth/validate', (req, res) => {
-    console.log('[OPEN] GET /api/open/auth/validate');
-    console.log('  Authorization header:', req.headers['authorization']);
-    
-    res.json({
-        success: true,
-        message: 'Token validation endpoint - Implementation pending',
-        data: { valid: false }
-    });
-});
-
 // ============================================================================
 // Public Information Routes
 // ============================================================================
-
-// GET /api/open/courses - List all active courses (public info only)
-router.get('/courses', (req, res) => {
-    console.log('[OPEN] GET /api/open/courses');
-    console.log('  Query params:', req.query);
-    
-    res.json({
-        success: true,
-        message: 'Public courses list - Implementation pending',
-        data: []
-    });
-});
-
-// GET /api/open/courses/:termCode/:section - Get course details (public)
-router.get('/courses/:termCode/:section', (req, res) => {
-    console.log('[OPEN] GET /api/open/courses/:termCode/:section');
-    console.log('  Params:', req.params);
-    
-    res.json({
-        success: true,
-        message: 'Public course details - Implementation pending',
-        data: { termCode: req.params.termCode, section: req.params.section }
-    });
-});
 
 // GET /api/open/signup-sheets - List all active signup sheets (public view)
 router.get('/signup-sheets', async (req, res) => {
@@ -431,6 +374,12 @@ router.get('/signup-sheets', async (req, res) => {
         // Read users data to get teacher names
         const users = await dataManager.readData('users');
         
+        // Resolve a sheet's course code from the sheet itself or from its course
+        const courseCodeOf = (sheet) => {
+            const course = courses.find(c => c.id === sheet.courseId);
+            return sheet.courseCode || (course && course.courseCode) || '';
+        };
+        
         // Filter sheets based on query parameters
         let filteredSheets = sheets;
         
@@ -438,9 +387,8 @@ router.get('/signup-sheets', async (req, res) => {
         if (courseCode && courseCode.trim() !== '') {
             const searchCode = courseCode.trim().toLowerCase().replace(/\s+/g, ''); // Remove all spaces
             filteredSheets = filteredSheets.filter(sheet => {
-                if (!sheet.courseCode) return false;
-                const sheetCode = sheet.courseCode.toLowerCase().replace(/\s+/g, ''); // Remove all spaces
-                return sheetCode.includes(searchCode);
+                const sheetCode = courseCodeOf(sheet).toLowerCase().replace(/\s+/g, ''); // Remove all spaces
+                return sheetCode !== '' && sheetCode.includes(searchCode);
             });
         }
         
@@ -487,7 +435,7 @@ router.get('/signup-sheets', async (req, res) => {
             return {
                 sheetId: sheet.id,
                 title: sheet.assignmentName || 'Untitled Sheet',
-                courseCode: sheet.courseCode || 'N/A',
+                courseCode: courseCodeOf(sheet) || 'N/A',
                 courseName: course ? course.courseName : 'Unknown Course',
                 teacherName: teacher ? teacher.name : 'Unknown Teacher',
                 location: course ? course.location : 'TBD',
@@ -548,7 +496,7 @@ router.get('/signup-sheets/:id', async (req, res) => {
         const enhancedSheet = {
             sheetId: sheet.id,
             title: sheet.assignmentName || 'Untitled Sheet',
-            courseCode: sheet.courseCode || 'N/A',
+            courseCode: sheet.courseCode || (course && course.courseCode) || 'N/A',
             courseName: course ? course.courseName : 'Unknown Course',
             teacherName: teacher ? teacher.name : 'Unknown Teacher',
             location: course ? course.location : 'TBD',
@@ -567,6 +515,10 @@ router.get('/signup-sheets/:id', async (req, res) => {
             
             return {
                 slotId: slot.id,
+                // Authoritative ISO timestamps; clients should format these in the viewer's timezone
+                start: slot.start,
+                end: slot.end,
+                // Server-side convenience fields (UTC date, server-local times)
                 slotDate: startDate.toISOString().split('T')[0],
                 startTime: startDate.toTimeString().slice(0, 5),
                 endTime: endDate.toTimeString().slice(0, 5),

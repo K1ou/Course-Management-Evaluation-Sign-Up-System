@@ -55,50 +55,10 @@ router.get('/users', async (req, res) => {
     }
 });
 
-// GET /api/admin/users/:id - Get user details
-router.get('/users/:id', (req, res) => {
-    console.log(' [ADMIN] GET /api/admin/users/:id');
-    console.log('  Admin:', req.user);
-    console.log('  Params:', req.params);
-    
-    res.json({
-        success: true,
-        message: 'User details endpoint - Implementation pending',
-        data: { id: req.params.id }
-    });
-});
-
-// POST /api/admin/users - Create new user
-router.post('/users', (req, res) => {
-    console.log(' [ADMIN] POST /api/admin/users');
-    console.log('  Admin:', req.user);
-    console.log('  Body:', req.body);
-    
-    res.json({
-        success: true,
-        message: 'Create user endpoint - Implementation pending',
-        data: { userId: 'new-user-id' }
-    });
-});
-
-// PUT /api/admin/users/:id - Update user
-router.put('/users/:id', (req, res) => {
-    console.log('[ADMIN] PUT /api/admin/users/:id');
-    console.log('  Admin:', req.user);
-    console.log('  Params:', req.params);
-    console.log('  Body:', req.body);
-    
-    res.json({
-        success: true,
-        message: 'Update user endpoint - Implementation pending',
-        data: { id: req.params.id }
-    });
-});
-
 // PUT /api/admin/users/:id/password - Reset user password (5.c - 2 points)
 router.put('/users/:id/password', async (req, res) => {
     console.log(' [ADMIN] PUT /api/admin/users/:id/password');
-    console.log('  Admin:', req.user.username);
+    console.log('  Admin:', req.user.email);
     console.log('  Target User ID:', req.params.id);
 
     try {
@@ -171,22 +131,10 @@ router.put('/users/:id/password', async (req, res) => {
     }
 });
 
-// DELETE /api/admin/users/:id - Delete user
-router.delete('/users/:id', (req, res) => {
-    console.log('[ADMIN] DELETE /api/admin/users/:id');
-    console.log('  Admin:', req.user);
-    console.log('  Params:', req.params);
-    
-    res.json({
-        success: true,
-        message: 'Delete user endpoint - Implementation pending'
-    });
-});
-
 // PUT /api/admin/users/:id/role - Change user role (5.b - 3 points)
 router.put('/users/:id/role', async (req, res) => {
     console.log(' [ADMIN] PUT /api/admin/users/:id/role');
-    console.log('  Admin:', req.user.username);
+    console.log('  Admin:', req.user.email);
     console.log('  Target User ID:', req.params.id);
     console.log('  New Role:', req.body.role);
 
@@ -268,74 +216,6 @@ router.put('/users/:id/role', async (req, res) => {
     }
 });
 
-// PUT /api/admin/users/:id/status - Activate/deactivate user
-router.put('/users/:id/status', (req, res) => {
-    console.log(' [ADMIN] PUT /api/admin/users/:id/status');
-    console.log('  Admin:', req.user);
-    console.log('  Params:', req.params);
-    console.log('  Body:', req.body);
-    
-    res.json({
-        success: true,
-        message: 'Change user status endpoint - Implementation pending',
-        data: { userId: req.params.id, isActive: req.body.isActive }
-    });
-});
-
-// ============================================================================
-// System Management Routes
-// ============================================================================
-
-// GET /api/admin/courses - Get all courses (including inactive)
-router.get('/courses', (req, res) => {
-    console.log(' [ADMIN] GET /api/admin/courses');
-    console.log('  Admin:', req.user);
-    console.log('  Query params:', req.query);
-    
-    res.json({
-        success: true,
-        message: 'All courses endpoint - Implementation pending',
-        data: []
-    });
-});
-
-// DELETE /api/admin/courses/:termCode/:section - Force delete course
-router.delete('/courses/:termCode/:section', (req, res) => {
-    console.log('[ADMIN] DELETE /api/admin/courses/:termCode/:section');
-    console.log('  Admin:', req.user);
-    console.log('  Params:', req.params);
-    
-    res.json({
-        success: true,
-        message: 'Force delete course endpoint - Implementation pending'
-    });
-});
-
-// GET /api/admin/signup-sheets - Get all signup sheets (including inactive)
-router.get('/signup-sheets', (req, res) => {
-    console.log(' [ADMIN] GET /api/admin/signup-sheets');
-    console.log('  Admin:', req.user);
-    console.log('  Query params:', req.query);
-    
-    res.json({
-        success: true,
-        message: 'All signup sheets endpoint - Implementation pending',
-        data: []
-    });
-});
-
-// DELETE /api/admin/signup-sheets/:id - Force delete signup sheet
-router.delete('/signup-sheets/:id', (req, res) => {
-    console.log('[ADMIN] DELETE /api/admin/signup-sheets/:id');
-    console.log('  Admin:', req.user);
-    console.log('  Params:', req.params);
-    
-    res.json({
-        success: true,
-        message: 'Force delete signup sheet endpoint - Implementation pending'
-    });
-});
-
 // ============================================================================
 // Course Management Routes (Admin-only)
 // ============================================================================
@@ -368,7 +248,7 @@ router.post('/courses', async (req, res) => {
             });
         }
         
-        const { termCode, courseName, section } = validation.sanitizedData;
+        const { courseCode, termCode, courseName, section } = validation.sanitizedData;
         
         // ===== 2. Check uniqueness =====
         const courses = await dataManager.readData('courses');
@@ -376,14 +256,14 @@ router.post('/courses', async (req, res) => {
         const existingCourse = courses.find(c => 
             c.termCode === termCode && 
             c.section === section && 
-            c.courseName === courseName
+            (c.courseName === courseName || c.courseCode === courseCode)
         );
         
         if (existingCourse) {
             return res.status(409).json({
                 success: false,
                 error: 'Course already exists',
-                message: `A course with termCode ${termCode}, section ${section}, and course name "${courseName}" already exists`
+                message: `A course with termCode ${termCode}, section ${section}, and course code ${courseCode} or course name "${courseName}" already exists`
             });
         }
         
@@ -411,6 +291,7 @@ router.post('/courses', async (req, res) => {
         
         const newCourse = {
             id: generateId(),
+            courseCode,
             termCode,
             courseName,
             section,
@@ -442,71 +323,6 @@ router.post('/courses', async (req, res) => {
             message: error.message
         });
     }
-});
-
-/**
- * PUT /api/admin/courses/:id - Update course (Admin-only)
- * Future implementation for admin course management
- */
-router.put('/courses/:id', async (req, res) => {
-    console.log('[ADMIN] PUT /api/admin/courses/:id');
-    console.log('  Admin:', req.user);
-    console.log('  Course ID:', req.params.id);
-    console.log('  Body:', req.body);
-    
-    res.status(501).json({
-        success: false,
-        message: 'Course update endpoint - Implementation pending'
-    });
-});
-
-/**
- * DELETE /api/admin/courses/:id - Delete course (Admin-only)
- * Future implementation for admin course management
- */
-router.delete('/courses/:id', async (req, res) => {
-    console.log('[ADMIN] DELETE /api/admin/courses/:id');
-    console.log('  Admin:', req.user);
-    console.log('  Course ID:', req.params.id);
-    
-    res.status(501).json({
-        success: false,
-        message: 'Course deletion endpoint - Implementation pending'
-    });
-});
-
-// ============================================================================
-// System Management Routes
-// ============================================================================
-
-// GET /api/admin/stats - Get system statistics
-router.get('/stats', (req, res) => {
-    console.log(' [ADMIN] GET /api/admin/stats');
-    console.log('  Admin:', req.user);
-    
-    res.json({
-        success: true,
-        message: 'System statistics endpoint - Implementation pending',
-        data: {
-            totalUsers: 0,
-            totalCourses: 0,
-            totalSignupSheets: 0,
-            totalSignups: 0
-        }
-    });
-});
-
-// POST /api/admin/cleanup - Run data cleanup tasks
-router.post('/cleanup', (req, res) => {
-    console.log(' [ADMIN] POST /api/admin/cleanup');
-    console.log('  Admin:', req.user);
-    console.log('  Body:', req.body);
-    
-    res.json({
-        success: true,
-        message: 'Data cleanup endpoint - Implementation pending',
-        data: { itemsCleaned: 0 }
-    });
 });
 
 module.exports = router;

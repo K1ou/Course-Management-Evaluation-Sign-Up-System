@@ -34,6 +34,7 @@ const ValidationRules = {
     
     // Course-specific validation patterns
     COURSE_PATTERNS: {
+        courseCode: /^[A-Z]{3}[0-9]{4}$/,                  // MUST be 3 uppercase letters + 4 digits, e.g. ABC1234
         courseName: /^[A-Za-z0-9\s\-_:,\.!?]{1,100}$/,    // 1-100 chars
         memberId: /^[A-Za-z0-9]{8}$/,                       // MUST be exactly 8 chars
         firstName: /^[\p{L}\p{M}\s\-'\.]{1,200}$/u,        // 1-200 chars, Unicode support
@@ -101,6 +102,8 @@ const validateAndSanitizeField = (value, fieldName, fieldType = 'string') => {
                 result.errors.push(`${fieldName} must contain only letters (any language), spaces, hyphens, apostrophes, and periods (1-200 characters)`);
             } else if (fieldName === 'role') {
                 result.errors.push(`Role must contain only letters (1-10 characters)`);
+            } else if (fieldName === 'courseCode') {
+                result.errors.push(`Course code must be 3 uppercase letters followed by 4 digits (e.g. ABC1234)`);
             } else if (fieldName === 'courseName') {
                 result.errors.push(`Course name must contain only letters, numbers, spaces, and common punctuation (1-100 characters)`);
             } else {
@@ -163,7 +166,8 @@ const validateAndSanitizeField = (value, fieldName, fieldType = 'string') => {
 
 /**
  * Validate course input data
- * Lab3 constraints: termCode (1-9999), section (1-99), courseName (1-100 chars)
+ * Constraints: courseCode (3 uppercase letters + 4 digits, e.g. ABC1234), termCode (1-9999),
+ * section (1-99), courseName (1-100 chars)
  */
 const validateCourseInput = (input) => {
     const validation = {
@@ -173,6 +177,7 @@ const validateCourseInput = (input) => {
     };
 
     const fields = [
+        { name: 'courseCode', type: 'string', required: true, pattern: 'courseCode' },
         { name: 'termCode', type: 'number', required: true },
         { name: 'courseName', type: 'string', required: true, pattern: 'courseName' },
         { name: 'section', type: 'number', required: false }

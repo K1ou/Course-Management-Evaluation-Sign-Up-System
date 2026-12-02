@@ -3,7 +3,7 @@
 // - 3.q.i: Mechanism to view audit history
 // - 3.q.ii: Show time and user who made last change
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { gradingAPI } from '../services/api';
 import './AuditHistoryModal.css';
 
@@ -12,11 +12,7 @@ function AuditHistoryModal({ signupId, onClose }) {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
 
-    useEffect(() => {
-        fetchAuditHistory();
-    }, [signupId]);
-
-    const fetchAuditHistory = async () => {
+    const fetchAuditHistory = useCallback(async () => {
         try {
             setLoading(true);
             setError(null);
@@ -28,7 +24,11 @@ function AuditHistoryModal({ signupId, onClose }) {
         } finally {
             setLoading(false);
         }
-    };
+    }, [signupId]);
+
+    useEffect(() => {
+        fetchAuditHistory();
+    }, [fetchAuditHistory]);
 
     const formatDateTime = (dateTimeString) => {
         const date = new Date(dateTimeString);

@@ -1,25 +1,24 @@
 // Authentication Context - Manages user authentication state
-import { createContext, useContext, useState, useEffect } from 'react';
+import { useState } from 'react';
 import { publicAPI } from '../services/api';
+import AuthState from './AuthState';
 
-const AuthContext = createContext(null);
+// Restore the saved session synchronously so the first render already knows who is logged in
+const readStoredSession = () => {
+  const storedToken = localStorage.getItem('token');
+  const storedUser = localStorage.getItem('user');
+
+  if (storedToken && storedUser) {
+    return { token: storedToken, user: JSON.parse(storedUser) };
+  }
+  return { token: null, user: null };
+};
 
 export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(null);
-  const [token, setToken] = useState(null);
-  const [loading, setLoading] = useState(true);
-
-  // Load user from localStorage on mount
-  useEffect(() => {
-    const storedToken = localStorage.getItem('token');
-    const storedUser = localStorage.getItem('user');
-
-    if (storedToken && storedUser) {
-      setToken(storedToken);
-      setUser(JSON.parse(storedUser));
-    }
-    setLoading(false);
-  }, []);
+  const [session] = useState(readStoredSession);
+  const [user, setUser] = useState(session.user);
+  const [token, setToken] = useState(session.token);
+  const loading = false; // the session is restored synchronously, there is nothing to wait for
 
   // Login function
   const login = async (email, password) => {
@@ -79,16 +78,5 @@ export const AuthProvider = ({ children }) => {
     requiresPasswordChange: user?.firstLogin === true,
   };
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  return <AuthState.Provider value={value}>{children}</AuthState.Provider>;
 };
-
-// Custom hook to use auth context
-export const useAuth = () => {
-  const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error('useAuth must be used within an AuthProvider');
-  }
-  return context;
-};
-
-export default AuthContext;

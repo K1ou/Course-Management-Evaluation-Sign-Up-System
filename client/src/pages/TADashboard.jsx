@@ -478,7 +478,7 @@ const TADashboard = () => {
                         <div key={course.id} className="course-card">
                             {/* Course Info */}
                             <div className="course-header">
-                                <h3 className="course-name">{course.courseName}</h3>
+                                <h3 className="course-name">{course.courseCode ? `${course.courseCode} - ` : ''}{course.courseName}</h3>
                                 <div className="course-code">
                                     {course.termCode} - Section {course.section}
                                 </div>
@@ -581,7 +581,7 @@ const TADashboard = () => {
                                     <option value="">Select a course</option>
                                     {courses.map(course => (
                                         <option key={course.id} value={course.id}>
-                                            {course.courseName} (Term: {course.termCode}, Section: {course.section})
+                                            {course.courseCode ? `${course.courseCode} - ` : ''}{course.courseName} (Term: {course.termCode}, Section: {course.section})
                                         </option>
                                     ))}
                                 </select>

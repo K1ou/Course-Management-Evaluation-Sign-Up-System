@@ -27,31 +27,6 @@ router.use(requirePasswordChange);
 // User Profile Routes
 // ============================================================================
 
-// GET /api/secure/profile - Get current user profile
-router.get('/profile', (req, res) => {
-    console.log('[SECURE] GET /api/secure/profile');
-    console.log('   User:', req.user);
-    
-    res.json({
-        success: true,
-        message: 'User profile endpoint - Implementation pending',
-        data: req.user
-    });
-});
-
-// PUT /api/secure/profile - Update user profile
-router.put('/profile', (req, res) => {
-    console.log('[SECURE] PUT /api/secure/profile');
-    console.log('   User:', req.user);
-    console.log('   Body:', req.body);
-    
-    res.json({
-        success: true,
-        message: 'Profile update endpoint - Implementation pending',
-        data: { ...req.user, ...req.body }
-    });
-});
-
 // PUT /api/secure/profile/password - Change password
 router.put('/profile/password', async (req, res) => {
     console.log('[SECURE] PUT /api/secure/profile/password');
@@ -277,44 +252,6 @@ router.get('/courses', requireTeacher, async (req, res) => {
     }
 });
 
-// GET /api/secure/courses/:termCode/:section - Get detailed course info
-router.get('/courses/:termCode/:section', (req, res) => {
-    console.log('[SECURE] GET /api/secure/courses/:termCode/:section');
-    console.log('   User:', req.user);
-    console.log('   Params:', req.params);
-    
-    res.json({
-        success: true,
-        message: 'Course details endpoint - Implementation pending',
-        data: { termCode: req.params.termCode, section: req.params.section }
-    });
-});
-
-// GET /api/secure/courses/:termCode/:section/members - Get course members
-router.get('/courses/:termCode/:section/members', (req, res) => {
-    console.log('[SECURE] GET /api/secure/courses/:termCode/:section/members');
-    console.log('   User:', req.user);
-    console.log('   Params:', req.params);
-    
-    res.json({
-        success: true,
-        message: 'Course members endpoint - Implementation pending',
-        data: []
-    });
-});
-
-// POST /api/secure/courses/:termCode/:section/enroll - Enroll in course (student)
-router.post('/courses/:termCode/:section/enroll', (req, res) => {
-    console.log('[SECURE] POST /api/secure/courses/:termCode/:section/enroll');
-    console.log('   User:', req.user);
-    console.log('   Params:', req.params);
-    
-    res.json({
-        success: true,
-        message: 'Course enrollment endpoint - Implementation pending'
-    });
-});
-
 // ============================================================================
 // Sign-up Sheets Routes (Student Access)
 // ============================================================================
@@ -381,7 +318,7 @@ router.get('/signup-sheets', async (req, res) => {
             return {
                 id: sheet.id,
                 courseId: sheet.courseId,
-                courseCode: sheet.courseCode || (course ? course.courseCode : 'N/A'),
+                courseCode: sheet.courseCode || (course && course.courseCode) || 'N/A',
                 courseName: course ? course.courseName : 'Unknown Course',
                 assignmentName: sheet.assignmentName || 'Untitled Assignment',
                 teacherName: teacher ? teacher.name : 'Unknown Teacher',
@@ -455,6 +392,7 @@ router.get('/teacher/signup-sheets', async (req, res) => {
                 allSheets.push({
                     id: sheet.id,
                     courseId: sheet.courseId,
+                    courseCode: course.courseCode || 'N/A',
                     courseName: course.courseName,
                     courseTermCode: course.termCode,
                     courseSection: course.section,
@@ -489,32 +427,6 @@ router.get('/teacher/signup-sheets', async (req, res) => {
             message: error.message
         });
     }
-});
-
-// GET /api/secure/signup-sheets/:id - Get signup sheet details
-router.get('/signup-sheets/:id', (req, res) => {
-    console.log('[SECURE] GET /api/secure/signup-sheets/:id');
-    console.log('   User:', req.user);
-    console.log('   Params:', req.params);
-    
-    res.json({
-        success: true,
-        message: 'Signup sheet details endpoint - Implementation pending',
-        data: { id: req.params.id }
-    });
-});
-
-// GET /api/secure/signup-sheets/:id/slots - Get available slots
-router.get('/signup-sheets/:id/slots', (req, res) => {
-    console.log('[SECURE] GET /api/secure/signup-sheets/:id/slots');
-    console.log('   User:', req.user);
-    console.log('   Params:', req.params);
-    
-    res.json({
-        success: true,
-        message: 'Signup sheet slots endpoint - Implementation pending',
-        data: []
-    });
 });
 
 // POST /api/secure/signups - Sign up for a slot
@@ -750,190 +662,6 @@ router.delete('/signups/:id', async (req, res) => {
 });
 
 // ============================================================================
-// Grades Routes (Student View)
-// ============================================================================
-
-// GET /api/secure/grades/my-grades - Get user's grades
-router.get('/grades/my-grades', (req, res) => {
-    console.log('[SECURE] GET /api/secure/grades/my-grades');
-    console.log('   User:', req.user);
-    
-    res.json({
-        success: true,
-        message: 'User grades endpoint - Implementation pending',
-        data: []
-    });
-});
-
-// GET /api/secure/grades/course/:termCode/:section - Get grades for a course
-router.get('/grades/course/:termCode/:section', (req, res) => {
-    console.log('[SECURE] GET /api/secure/grades/course/:termCode/:section');
-    console.log('   User:', req.user);
-    console.log('   Params:', req.params);
-    
-    res.json({
-        success: true,
-        message: 'Course grades endpoint - Implementation pending',
-        data: []
-    });
-});
-
-// ============================================================================
-// Teacher-Specific Routes (Require teacher role)
-// ============================================================================
-
-// POST /api/secure/teacher/courses - Create new course
-router.post('/teacher/courses', requireTeacher, (req, res) => {
-    console.log('[SECURE-TEACHER] POST /api/secure/teacher/courses');
-    console.log('   User:', req.user);
-    console.log('   Body:', req.body);
-    
-    res.json({
-        success: true,
-        message: 'Create course endpoint - Implementation pending'
-    });
-});
-
-// PUT /api/secure/teacher/courses/:termCode/:section - Update course
-router.put('/teacher/courses/:termCode/:section', requireTeacher, (req, res) => {
-    console.log('[SECURE-TEACHER] PUT /api/secure/teacher/courses/:termCode/:section');
-    console.log('   User:', req.user);
-    console.log('   Params:', req.params);
-    console.log('   Body:', req.body);
-    
-    res.json({
-        success: true,
-        message: 'Update course endpoint - Implementation pending'
-    });
-});
-
-// DELETE /api/secure/teacher/courses/:termCode/:section - Delete course
-router.delete('/teacher/courses/:termCode/:section', requireTeacher, (req, res) => {
-    console.log('[SECURE-TEACHER] DELETE /api/secure/teacher/courses/:termCode/:section');
-    console.log('   User:', req.user);
-    console.log('   Params:', req.params);
-    
-    res.json({
-        success: true,
-        message: 'Delete course endpoint - Implementation pending'
-    });
-});
-
-// POST /api/secure/teacher/courses/:termCode/:section/members - Add members
-router.post('/teacher/courses/:termCode/:section/members', requireTeacher, (req, res) => {
-    console.log('[SECURE-TEACHER] POST /api/secure/teacher/courses/:termCode/:section/members');
-    console.log('   User:', req.user);
-    console.log('   Params:', req.params);
-    console.log('   Body:', req.body);
-    
-    res.json({
-        success: true,
-        message: 'Add course members endpoint - Implementation pending'
-    });
-});
-
-// DELETE /api/secure/teacher/courses/:termCode/:section/members - Remove members
-router.delete('/teacher/courses/:termCode/:section/members', requireTeacher, (req, res) => {
-    console.log('[SECURE-TEACHER] DELETE /api/secure/teacher/courses/:termCode/:section/members');
-    console.log('   User:', req.user);
-    console.log('   Params:', req.params);
-    console.log('   Body:', req.body);
-    
-    res.json({
-        success: true,
-        message: 'Remove course members endpoint - Implementation pending'
-    });
-});
-
-// POST /api/secure/teacher/signup-sheets - Create signup sheet
-router.post('/teacher/signup-sheets', requireTeacher, (req, res) => {
-    console.log('[SECURE-TEACHER] POST /api/secure/teacher/signup-sheets');
-    console.log('   User:', req.user);
-    console.log('   Body:', req.body);
-    
-    res.json({
-        success: true,
-        message: 'Create signup sheet endpoint - Implementation pending'
-    });
-});
-
-// PUT /api/secure/teacher/signup-sheets/:id - Update signup sheet
-router.put('/teacher/signup-sheets/:id', requireTeacher, (req, res) => {
-    console.log('[SECURE-TEACHER] PUT /api/secure/teacher/signup-sheets/:id');
-    console.log('   User:', req.user);
-    console.log('   Params:', req.params);
-    console.log('   Body:', req.body);
-    
-    res.json({
-        success: true,
-        message: 'Update signup sheet endpoint - Implementation pending'
-    });
-});
-
-// DELETE /api/secure/teacher/signup-sheets/:id - Delete signup sheet
-router.delete('/teacher/signup-sheets/:id', requireTeacher, (req, res) => {
-    console.log('[SECURE-TEACHER] DELETE /api/secure/teacher/signup-sheets/:id');
-    console.log('   User:', req.user);
-    console.log('   Params:', req.params);
-    
-    res.json({
-        success: true,
-        message: 'Delete signup sheet endpoint - Implementation pending'
-    });
-});
-
-// POST /api/secure/teacher/signup-sheets/:id/slots - Add time slots
-router.post('/teacher/signup-sheets/:id/slots', requireTeacher, (req, res) => {
-    console.log('[SECURE-TEACHER] POST /api/secure/teacher/signup-sheets/:id/slots');
-    console.log('   User:', req.user);
-    console.log('   Params:', req.params);
-    console.log('   Body:', req.body);
-    
-    res.json({
-        success: true,
-        message: 'Add time slots endpoint - Implementation pending'
-    });
-});
-
-// PUT /api/secure/teacher/signup-sheets/slots/:slotId - Modify slot
-router.put('/teacher/signup-sheets/slots/:slotId', requireTeacher, (req, res) => {
-    console.log('[SECURE-TEACHER] PUT /api/secure/teacher/signup-sheets/slots/:slotId');
-    console.log('   User:', req.user);
-    console.log('   Params:', req.params);
-    console.log('   Body:', req.body);
-    
-    res.json({
-        success: true,
-        message: 'Modify slot endpoint - Implementation pending'
-    });
-});
-
-// DELETE /api/secure/teacher/signup-sheets/slots/:slotId - Delete slot
-router.delete('/teacher/signup-sheets/slots/:slotId', requireTeacher, (req, res) => {
-    console.log('[SECURE-TEACHER] DELETE /api/secure/teacher/signup-sheets/slots/:slotId');
-    console.log('   User:', req.user);
-    console.log('   Params:', req.params);
-    
-    res.json({
-        success: true,
-        message: 'Delete slot endpoint - Implementation pending'
-    });
-});
-
-// PUT /api/secure/teacher/grades/:userId - Grade student
-router.put('/teacher/grades/:userId', requireTeacher, (req, res) => {
-    console.log('[SECURE-TEACHER] PUT /api/secure/teacher/grades/:userId');
-    console.log('   User:', req.user);
-    console.log('   Params:', req.params);
-    console.log('   Body:', req.body);
-    
-    res.json({
-        success: true,
-        message: 'Grade student endpoint - Implementation pending'
-    });
-});
-
-// ============================================================================
 // Course Management Routes (Stage 3 - Group 1+2: 16 points)
 // Lab3 Constraints: termCode (1-9999), section (1-99), memberId (8 chars)
 // ============================================================================
@@ -965,10 +693,10 @@ router.post('/courses', requireTeacher, async (req, res) => {
             });
         }
         
-        const { termCode, courseName, section } = validation.sanitizedData;
-        console.log('   Step 2: Validated data - termCode:', termCode, 'section:', section, 'courseName:', courseName);
+        const { courseCode, termCode, courseName, section } = validation.sanitizedData;
+        console.log('   Step 2: Validated data - courseCode:', courseCode, 'termCode:', termCode, 'section:', section, 'courseName:', courseName);
         
-        // ===== 2. Check termCode + section + courseName uniqueness =====
+        // ===== 2. Check uniqueness (term + section + name, or term + section + course code) =====
         console.log('   Step 2: Reading courses data...');
         const courses = await dataManager.readData('courses');
         console.log('   Step 2: Found', courses.length, 'existing courses');
@@ -976,15 +704,15 @@ router.post('/courses', requireTeacher, async (req, res) => {
         const existingCourse = courses.find(c => 
             c.termCode === termCode && 
             c.section === section && 
-            c.courseName === courseName
+            (c.courseName === courseName || c.courseCode === courseCode)
         );
         
         if (existingCourse) {
-            console.log(`   [ERROR] Duplicate: termCode ${termCode}, section ${section}, courseName ${courseName}`);
+            console.log(`   [ERROR] Duplicate: termCode ${termCode}, section ${section}, courseCode ${courseCode}, courseName ${courseName}`);
             return res.status(409).json({
                 success: false,
                 error: 'Course already exists',
-                message: `A course with termCode ${termCode}, section ${section}, and course name "${courseName}" already exists`
+                message: `A course with termCode ${termCode}, section ${section}, and course code ${courseCode} or course name "${courseName}" already exists`
             });
         }
         
@@ -996,6 +724,7 @@ router.post('/courses', requireTeacher, async (req, res) => {
         
         const newCourse = {
             id: generateId(),
+            courseCode,
             termCode,
             courseName,
             section,
@@ -1385,6 +1114,7 @@ router.put('/courses/:id', requireTeacher, async (req, res) => {
         
         // ===== 3. Validate input =====
         const validation = validateCourseInput({
+            courseCode: updateData.courseCode !== undefined ? updateData.courseCode : course.courseCode,
             termCode: updateData.termCode !== undefined ? updateData.termCode : course.termCode,
             courseName: updateData.courseName !== undefined ? updateData.courseName : course.courseName,
             section: updateData.section !== undefined ? updateData.section : course.section
@@ -1399,25 +1129,27 @@ router.put('/courses/:id', requireTeacher, async (req, res) => {
             });
         }
         
-        // ===== 4. Check uniqueness if termCode or section changed =====
-        if (updateData.termCode !== undefined || updateData.section !== undefined) {
-            const { termCode, section } = validation.sanitizedData;
+        // ===== 4. Check uniqueness if termCode, section or courseCode changed =====
+        if (updateData.termCode !== undefined || updateData.section !== undefined || updateData.courseCode !== undefined) {
+            const { courseCode, termCode, section } = validation.sanitizedData;
             
             const duplicate = courses.find(c => 
-                c.id !== id && c.termCode === termCode && c.section === section
+                c.id !== id && c.termCode === termCode && c.section === section &&
+                (updateData.courseCode === undefined ? true : c.courseCode === courseCode)
             );
             
             if (duplicate) {
-                console.log(`   [ERROR] Duplicate: termCode ${termCode}, section ${section}`);
+                console.log(`   [ERROR] Duplicate: termCode ${termCode}, section ${section}, courseCode ${courseCode}`);
                 return res.status(409).json({
                     success: false,
                     error: 'Course already exists',
-                    message: `Another course with termCode ${termCode} and section ${section} already exists`
+                    message: `Another course with termCode ${termCode} and section ${section}${updateData.courseCode !== undefined ? ` and course code ${courseCode}` : ''} already exists`
                 });
             }
         }
         
         // ===== 5. Update course =====
+        if (updateData.courseCode !== undefined) course.courseCode = validation.sanitizedData.courseCode;
         if (updateData.termCode !== undefined) course.termCode = validation.sanitizedData.termCode;
         if (updateData.courseName !== undefined) course.courseName = validation.sanitizedData.courseName;
         if (updateData.section !== undefined) course.section = validation.sanitizedData.section;
@@ -1917,7 +1649,7 @@ router.put('/signup-sheets/:sheetId/slots/:slotId', requireTeacher, async (req, 
         const { sheetId, slotId } = req.params;
         const updates = req.body;
 
-        console.log(`[PUT /signup-sheets/${sheetId}/slots/${slotId}] Teacher: ${req.user.username}`);
+        console.log(`[PUT /signup-sheets/${sheetId}/slots/${slotId}] Teacher: ${req.user.email}`);
         console.log('[PUT /signup-sheets/:sheetId/slots/:slotId] Updates:', updates);
 
         // Validate URL parameters
@@ -2085,7 +1817,7 @@ router.delete('/signup-sheets/:sheetId/slots/:slotId', requireTeacher, async (re
     try {
         const { sheetId, slotId } = req.params;
 
-        console.log(`[DELETE /signup-sheets/${sheetId}/slots/${slotId}] Teacher: ${req.user.username}`);
+        console.log(`[DELETE /signup-sheets/${sheetId}/slots/${slotId}] Teacher: ${req.user.email}`);
 
         // Validate URL parameters
         if (!sheetId || !slotId) {
@@ -2168,252 +1900,8 @@ router.delete('/signup-sheets/:sheetId/slots/:slotId', requireTeacher, async (re
 
 // ========================================
 // GROUP 5: STUDENT SIGNUP API (4.a-4.d)
+// POST /signups and DELETE /signups/:id are defined earlier in this file.
 // ========================================
-
-/**
- * POST /api/secure/signups
- * Student signs up for a time slot (4.c)
- * Requirements:
- * - Student must be a member of the course
- * - Slot must not be full (memberCount < maxMembers)
- * - Cannot sign up for same slot twice
- * - Must sign up at least 1 hour before slot start time
- * - Student can sign up for multiple slots (no time conflict check required)
- */
-router.post('/signups', async (req, res) => {
-    console.log('[POST /signups] Request body:', req.body);
-    console.log('[POST /signups] Authenticated user:', req.user);
-
-    try {
-        const { sheetId, slotId } = req.body;
-        const userId = req.user.email;
-
-        // Validate input
-        const validation = validateSignupInput({ sheetId, slotId });
-        if (!validation.isValid) {
-            console.log('[POST /signups] Validation failed:', validation.errors);
-            return res.status(400).json({
-                error: 'Invalid input',
-                details: validation.errors
-            });
-        }
-
-        // Read data
-        const sheets = await dataManager.readData('signupSheets');
-        const courses = await dataManager.readData('courses');
-        const signupsData = await dataManager.readData('signups');
-        const signups = signupsData.signups || [];
-
-        // Find sheet
-        const sheet = sheets.find(s => s.id === sheetId);
-        if (!sheet) {
-            console.log('[POST /signups] Sheet not found:', sheetId);
-            return res.status(404).json({
-                error: 'Sheet not found',
-                details: [`Sheet with ID '${sheetId}' does not exist`]
-            });
-        }
-
-        // Find course
-        const course = courses.find(c => c.id === sheet.courseId);
-        if (!course) {
-            console.log('[POST /signups] Course not found:', sheet.courseId);
-            return res.status(404).json({
-                error: 'Course not found',
-                details: [`Course with ID '${sheet.courseId}' does not exist`]
-            });
-        }
-
-        // Check if user is a member of the course
-        const isMember = course.members && course.members.includes(userId);
-        if (!isMember) {
-            console.log('[POST /signups] User not a member of course:', userId);
-            return res.status(403).json({
-                error: 'Forbidden',
-                details: ['You must be a member of this course to sign up for slots']
-            });
-        }
-
-        // Find slot
-        const slot = sheet.slots.find(s => s.id === slotId);
-        if (!slot) {
-            console.log('[POST /signups] Slot not found:', slotId);
-            return res.status(404).json({
-                error: 'Slot not found',
-                details: [`Slot with ID '${slotId}' does not exist in this sheet`]
-            });
-        }
-
-        // Check slot availability (1-hour rule, duplicate, capacity)
-        const availabilityCheck = checkSlotAvailability(slot, signups, userId, sheetId);
-        if (!availabilityCheck.isAvailable) {
-            console.log('[POST /signups] Slot not available:', availabilityCheck.reason);
-            return res.status(409).json({
-                error: 'Slot not available',
-                details: [availabilityCheck.reason]
-            });
-        }
-
-        // Create signup record
-        const newSignup = {
-            id: `signup_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
-            sheetId: sheetId,
-            slotId: slotId,
-            userId: userId,
-            studentInfo: {
-                firstName: req.user.firstName || '',
-                lastName: req.user.lastName || '',
-                userName: userId
-            },
-            signupTime: new Date().toISOString(),
-            status: 'active',
-            grade: null
-        };
-
-        // Update slot memberCount
-        slot.memberCount = (slot.memberCount || 0) + 1;
-
-        // Save data
-        signups.push(newSignup);
-        await dataManager.writeData('signups', { signups });
-        await dataManager.writeData('signupSheets', sheets);
-
-        console.log('[POST /signups] Signup created successfully:', newSignup.id);
-
-        res.status(200).json({
-            message: 'Successfully signed up for slot',
-            signup: {
-                id: newSignup.id,
-                sheetId: newSignup.sheetId,
-                slotId: newSignup.slotId,
-                signupTime: newSignup.signupTime,
-                slotInfo: {
-                    start: slot.start,
-                    duration: slot.slotDuration,
-                    location: sheet.location || 'Not specified'
-                }
-            }
-        });
-
-    } catch (error) {
-        console.error('[POST /signups] Error:', error);
-        res.status(500).json({
-            error: 'Internal server error',
-            message: error.message
-        });
-    }
-});
-
-/**
- * DELETE /api/secure/signups/:signupId
- * Student cancels their signup (4.d)
- * Requirements:
- * - Student can only cancel their own signup
- * - Must cancel at least 2 hours before slot start time
- * - Updates slot memberCount
- */
-router.delete('/signups/:signupId', async (req, res) => {
-    console.log('[DELETE /signups/:signupId] Request params:', req.params);
-    console.log('[DELETE /signups/:signupId] Authenticated user:', req.user);
-
-    try {
-        const { signupId } = req.params;
-        const userId = req.user.email;
-
-        // Read data
-        const signupsData = await dataManager.readData('signups');
-        const signups = signupsData.signups || [];
-        const sheets = await dataManager.readData('signupSheets');
-
-        // Find signup
-        const signupIndex = signups.findIndex(s => s.id === signupId);
-        if (signupIndex === -1) {
-            console.log('[DELETE /signups/:signupId] Signup not found:', signupId);
-            return res.status(404).json({
-                error: 'Signup not found',
-                details: [`Signup with ID '${signupId}' does not exist`]
-            });
-        }
-
-        const signup = signups[signupIndex];
-
-        // Check ownership
-        if (signup.userId !== userId) {
-            console.log('[DELETE /signups/:signupId] User does not own signup');
-            return res.status(403).json({
-                error: 'Forbidden',
-                details: ['You can only cancel your own signups']
-            });
-        }
-
-        // Check if already cancelled
-        if (signup.status === 'cancelled') {
-            console.log('[DELETE /signups/:signupId] Signup already cancelled');
-            return res.status(409).json({
-                error: 'Signup already cancelled',
-                details: ['This signup has already been cancelled']
-            });
-        }
-
-        // Find sheet and slot
-        const sheet = sheets.find(s => s.id === signup.sheetId);
-        if (!sheet) {
-            console.log('[DELETE /signups/:signupId] Sheet not found:', signup.sheetId);
-            return res.status(404).json({
-                error: 'Sheet not found',
-                details: [`Sheet with ID '${signup.sheetId}' does not exist`]
-            });
-        }
-
-        const slot = sheet.slots.find(s => s.id === signup.slotId);
-        if (!slot) {
-            console.log('[DELETE /signups/:signupId] Slot not found:', signup.slotId);
-            return res.status(404).json({
-                error: 'Slot not found',
-                details: [`Slot with ID '${signup.slotId}' does not exist`]
-            });
-        }
-
-        // Check 2-hour cancellation rule
-        const eligibilityCheck = checkCancellationEligibility(slot);
-        if (!eligibilityCheck.canCancel) {
-            console.log('[DELETE /signups/:signupId] Cancellation not allowed:', eligibilityCheck.reason);
-            return res.status(409).json({
-                error: 'Cancellation not allowed',
-                details: [eligibilityCheck.reason]
-            });
-        }
-
-        // Update signup status
-        signup.status = 'cancelled';
-        signup.cancelTime = new Date().toISOString();
-
-        // Update slot memberCount
-        slot.memberCount = Math.max(0, (slot.memberCount || 0) - 1);
-
-        // Save data
-        await dataManager.writeData('signups', { signups });
-        await dataManager.writeData('signupSheets', sheets);
-
-        console.log('[DELETE /signups/:signupId] Signup cancelled successfully:', signupId);
-
-        res.status(200).json({
-            message: 'Signup cancelled successfully',
-            signup: {
-                id: signup.id,
-                status: signup.status,
-                cancelTime: signup.cancelTime
-            }
-        });
-
-    } catch (error) {
-        console.error('[DELETE /signups/:signupId] Error:', error);
-        res.status(500).json({
-            error: 'Internal server error',
-            message: error.message
-        });
-    }
-});
 
 /**
  * GET /api/secure/my-signups
@@ -2471,7 +1959,7 @@ router.get('/my-signups', async (req, res) => {
                     name: sheet.assignmentName || 'Untitled',
                     location: course ? course.location : 'Not specified',
                     courseId: sheet.courseId,
-                    courseCode: sheet.courseCode || (course ? course.courseCode : 'N/A'), // Add courseCode
+                    courseCode: sheet.courseCode || (course && course.courseCode) || 'N/A',
                     courseName: course ? course.courseName : 'Unknown',
                     teacherName: teacher ? teacher.name : 'Unknown Teacher' // Add teacherName
                 },

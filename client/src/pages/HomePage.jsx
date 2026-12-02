@@ -45,7 +45,7 @@ function HomePage() {
   return (
     <div className="home-container">
       <header className="home-header">
-        <h1>{appInfo?.appName || 'Lab Sign-up Sheet Manager'}</h1>
+        <h1>{appInfo?.name || 'Course Management System'}</h1>
         <p className="version">Version {appInfo?.version || '1.0.0'}</p>
       </header>
 
@@ -54,7 +54,7 @@ function HomePage() {
           <h2>Welcome</h2>
           <p className="description">
             {appInfo?.description || 
-             'Manage lab signup sheets, time slots, and student signups efficiently.'}
+             'Manage course sign-up sheets, time slots, and student sign-ups efficiently.'}
           </p>
         </section>
 
@@ -63,7 +63,7 @@ function HomePage() {
           <div className="features-grid">
             <div className="feature-card">
               <h3>Browse Signup Sheets</h3>
-              <p>Search and view available lab signup sheets</p>
+              <p>Search and view available sign-up sheets</p>
             </div>
             <div className="feature-card">
               <h3>Student Signups</h3>
@@ -100,7 +100,7 @@ function HomePage() {
       </main>
 
       <footer className="home-footer">
-        <p>&copy; 2025 Lab Sign-up Manager. All rights reserved.</p>
+        <p>&copy; 2025 Course Management System. All rights reserved.</p>
       </footer>
     </div>
   );

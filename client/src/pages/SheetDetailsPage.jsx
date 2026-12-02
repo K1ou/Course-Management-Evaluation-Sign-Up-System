@@ -1,8 +1,22 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { publicAPI } from '../services/api';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
+import { toLocalDateString, toLocalTimeString, formatLocalDay } from '../utils/dateTime';
 import './SheetDetailsPage.css';
+
+// The API returns ISO start/end timestamps; derive the displayed day and times in the viewer's local timezone
+const withLocalTimes = (slot) => {
+  if (!slot.start || !slot.end) return slot;
+  const start = new Date(slot.start);
+  const end = new Date(slot.end);
+  return {
+    ...slot,
+    slotDate: toLocalDateString(start),
+    startTime: toLocalTimeString(start),
+    endTime: toLocalTimeString(end)
+  };
+};
 
 const SheetDetailsPage = () => {
   const { sheetId } = useParams();
@@ -14,11 +28,7 @@ const SheetDetailsPage = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  useEffect(() => {
-    fetchSheetDetails();
-  }, [sheetId]);
-
-  const fetchSheetDetails = async () => {
+  const fetchSheetDetails = useCallback(async () => {
     setLoading(true);
     setError(null);
 
@@ -33,7 +43,7 @@ const SheetDetailsPage = () => {
       if (responseData && responseData.sheet && responseData.slots) {
         console.log('Successfully loaded sheet details');
         setSheet(responseData.sheet);
-        setSlots(responseData.slots);
+        setSlots(responseData.slots.map(withLocalTimes));
       } else {
         console.error('Invalid response structure:', responseData);
         setError('Invalid data format from server');
@@ -44,7 +54,11 @@ const SheetDetailsPage = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [sheetId]);
+
+  useEffect(() => {
+    fetchSheetDetails();
+  }, [fetchSheetDetails]);
 
   const formatDate = (dateString) => {
     return new Date(dateString).toLocaleDateString('en-US', {
@@ -56,17 +70,6 @@ const SheetDetailsPage = () => {
 
   const formatTime = (timeString) => {
     return new Date(`2000-01-01T${timeString}`).toLocaleTimeString('en-US', {
-      hour: 'numeric',
-      minute: '2-digit',
-      hour12: true
-    });
-  };
-
-  const formatDateTime = (dateString) => {
-    return new Date(dateString).toLocaleString('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
       hour: 'numeric',
       minute: '2-digit',
       hour12: true
@@ -209,7 +212,7 @@ const SheetDetailsPage = () => {
           <div className="slots-by-date">
             {sortedDates.map(date => (
               <div key={date} className="date-group">
-                <h3 className="date-heading">{formatDate(date)}</h3>
+                <h3 className="date-heading">{formatLocalDay(date)}</h3>
                 
                 <div className="slots-grid">
                   {groupedSlots[date]

@@ -90,40 +90,6 @@ const ImportCSVModal = ({ course, onClose, onSuccess }) => {
         return true;
     };
 
-    const parseCSV = (content) => {
-        const lines = content.trim().split('\n');
-        const headers = lines[0].split(',').map(h => h.trim().toLowerCase().replace(/\s/g, '-'));
-        
-        const members = [];
-        
-        for (let i = 1; i < lines.length; i++) {
-            const line = lines[i].trim();
-            if (!line) continue;
-            
-            const values = line.split(',').map(v => v.trim());
-            
-            if (values.length < 4) {
-                continue; // Skip incomplete rows
-            }
-            
-            // Map headers to values
-            const member = {};
-            headers.forEach((header, index) => {
-                if (header === 'last-name') member.lastName = values[index];
-                else if (header === 'first-name') member.firstName = values[index];
-                else if (header === 'user-name') member.userName = values[index];
-                else if (header === 'password') member.password = values[index];
-            });
-            
-            // Validate member has all required fields
-            if (member.lastName && member.firstName && member.userName && member.password) {
-                members.push(member);
-            }
-        }
-        
-        return members;
-    };
-
     const handleImport = async () => {
         if (!csvData) {
             setError('Please select a CSV file first');

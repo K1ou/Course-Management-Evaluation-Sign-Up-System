@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { publicAPI } from '../services/api';
 import './SearchPage.css';
@@ -17,15 +17,13 @@ const SearchPage = () => {
   const [error, setError] = useState(null);
   const [searched, setSearched] = useState(false);
 
-  // Search on mount - load all sheets initially or search with params if they exist
-  useEffect(() => {
-    const code = searchParams.get('courseCode');
-    const teacher = searchParams.get('teacherName');
-    // Always perform initial search (empty params will return all sheets)
-    performSearch({ courseCode: code || '', teacherName: teacher || '' });
-  }, []);
+  // URL parameters present when the page was opened; used only for the initial search
+  const initialParams = useRef({
+    courseCode: searchParams.get('courseCode') || '',
+    teacherName: searchParams.get('teacherName') || ''
+  });
 
-  const performSearch = async (params) => {
+  const performSearch = useCallback(async (params) => {
     setLoading(true);
     setError(null);
     setSearched(true);
@@ -51,7 +49,13 @@ const SearchPage = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
+
+  // Search on mount - load all sheets initially or search with params if they exist
+  // (empty params return all sheets)
+  useEffect(() => {
+    performSearch(initialParams.current);
+  }, [performSearch]);
 
   const handleSearch = (e) => {
     e.preventDefault();
@@ -110,7 +114,7 @@ const SearchPage = () => {
                 id="courseCode"
                 value={courseCode}
                 onChange={(e) => setCourseCode(e.target.value)}
-                placeholder="e.g., ECE 9065"
+                placeholder="e.g., ABC1234"
               />
             </div>
 

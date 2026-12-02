@@ -1,8 +1,19 @@
 // JWT utility functions for authentication
 const jwt = require('jsonwebtoken');
 
-// JWT Secret (In production, use environment variable)
-const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key-change-this-in-production';
+// JWT secret: must be provided via the JWT_SECRET environment variable.
+// A fixed fallback is allowed only outside production, for local development.
+const DEV_FALLBACK_SECRET = 'dev-only-insecure-secret-do-not-use-in-production';
+const IS_PRODUCTION = process.env.NODE_ENV === 'production';
+
+if (!process.env.JWT_SECRET) {
+    if (IS_PRODUCTION) {
+        throw new Error('JWT_SECRET environment variable must be set when NODE_ENV=production');
+    }
+    console.warn('[WARN] JWT_SECRET is not set; using an insecure development secret. Set JWT_SECRET before deploying.');
+}
+
+const JWT_SECRET = process.env.JWT_SECRET || DEV_FALLBACK_SECRET;
 const JWT_EXPIRES_IN = '24h'; // Token expiration time
 
 /**

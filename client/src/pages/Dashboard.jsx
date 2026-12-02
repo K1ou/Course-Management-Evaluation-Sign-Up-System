@@ -1,5 +1,5 @@
 import { useNavigate, Link } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
 import './Dashboard.css';
 
 function Dashboard() {
@@ -14,7 +14,7 @@ function Dashboard() {
   return (
     <div className="dashboard-container">
       <header className="dashboard-header">
-        <h1>Lab Sign-up Manager</h1>
+        <h1>Course Management System</h1>
         <div className="user-info">
           <div className="user-details">
             <div className="user-name">

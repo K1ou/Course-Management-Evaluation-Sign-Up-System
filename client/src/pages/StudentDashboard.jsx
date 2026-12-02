@@ -1,30 +1,20 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { studentAPI } from '../services/api';
-import { useAuth } from '../context/AuthContext';
+import { toLocalDateString, formatLocalDay } from '../utils/dateTime';
 import './StudentDashboard.css';
 
 const StudentDashboard = () => {
   const navigate = useNavigate();
-  const { user } = useAuth();
 
   const [signups, setSignups] = useState([]);
-  const [filteredSignups, setFilteredSignups] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [filter, setFilter] = useState('all'); // 'all', 'upcoming', 'past'
   const [cancelling, setCancelling] = useState(null);
   const [confirmCancel, setConfirmCancel] = useState({ show: false, signup: null });
 
-  useEffect(() => {
-    fetchSignups();
-  }, []);
-
-  useEffect(() => {
-    applyFilter();
-  }, [filter, signups]);
-
-  const fetchSignups = async () => {
+  const fetchSignups = useCallback(async () => {
     setLoading(true);
     setError(null);
 
@@ -63,8 +53,9 @@ const StudentDashboard = () => {
           courseName: signup.sheet.courseName || 'Unknown Course',
           teacherName: signup.sheet.teacherName || 'Unknown Teacher',
           location: signup.sheet.location || 'Not specified',
-          // Slot timing
-          slotDate: slotStart.toISOString().split('T')[0],
+          // Slot timing (date and times are all in the viewer's local timezone,
+          // consistent with how the Browse Slots page displays them)
+          slotDate: toLocalDateString(slotStart),
           startTime: slotStart.toTimeString().slice(0, 5),
           endTime: slotEnd.toTimeString().slice(0, 5),
           startDateTime: signup.slot.start,
@@ -84,27 +75,27 @@ const StudentDashboard = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
-  const applyFilter = () => {
+  useEffect(() => {
+    fetchSignups();
+  }, [fetchSignups]);
+
+  // Signups matching the selected filter ('all', 'upcoming', 'past')
+  const filteredSignups = useMemo(() => {
     const now = new Date();
 
-    if (filter === 'all') {
-      setFilteredSignups(signups);
-    } else if (filter === 'upcoming') {
-      setFilteredSignups(signups.filter(s => new Date(s.startDateTime) >= now));
-    } else if (filter === 'past') {
-      setFilteredSignups(signups.filter(s => new Date(s.startDateTime) < now));
+    if (filter === 'upcoming') {
+      return signups.filter(s => new Date(s.startDateTime) >= now);
     }
-  };
+    if (filter === 'past') {
+      return signups.filter(s => new Date(s.startDateTime) < now);
+    }
+    return signups;
+  }, [filter, signups]);
 
-  const formatDate = (dateString) => {
-    return new Date(dateString).toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric'
-    });
-  };
+  // Display a YYYY-MM-DD string as a local calendar date
+  const formatDate = formatLocalDay;
 
   const formatTime = (timeString) => {
     const [hours, minutes] = timeString.split(':');

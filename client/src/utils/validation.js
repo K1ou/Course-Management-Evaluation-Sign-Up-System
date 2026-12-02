@@ -10,7 +10,7 @@ export const ValidationRules = {
   maxMembers: { min: 1, max: 99, default: 1 },
 
   // Text patterns (MUST match backend)
-  assignmentName: /^[A-Za-z0-9\s\-_:,\.!?]{1,100}$/,
+  assignmentName: /^[A-Za-z0-9\s\-_:,.!?]{1,100}$/,
 
   // Error messages
   messages: {

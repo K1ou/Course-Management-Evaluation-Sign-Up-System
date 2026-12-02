@@ -55,7 +55,7 @@ function BrowseSlots() {
         
         try {
             setSigningUp(slot.id);
-            const response = await studentAPI.signupForSlot({
+            await studentAPI.signupForSlot({
                 sheetId: sheet.id,
                 slotId: slot.id
             });

@@ -9,7 +9,7 @@
 // - Click student name to open grade entry modal (3.n)
 // - View audit history for grades (3.q)
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { teacherAPI, gradingAPI } from '../services/api';
 import GradeEntryModal from '../components/GradeEntryModal';
@@ -35,18 +35,7 @@ const GradingMode = () => {
     const [navigating, setNavigating] = useState(false);
 
     // Load all signup sheets on mount
-    useEffect(() => {
-        fetchSignupSheets();
-    }, []);
-
-    // Load current slot when sheet is selected
-    useEffect(() => {
-        if (selectedSheet) {
-            fetchCurrentSlot();
-        }
-    }, [selectedSheet]);
-
-    const fetchSignupSheets = async () => {
+    const fetchSignupSheets = useCallback(async () => {
         try {
             setLoading(true);
             setError(null);
@@ -62,9 +51,9 @@ const GradingMode = () => {
             
             setSheets(sheetsWithSlots);
             
-            // Auto-select first sheet if available
-            if (sheetsWithSlots.length > 0 && !selectedSheet) {
-                setSelectedSheet(sheetsWithSlots[0]);
+            // Auto-select first sheet if available and none is selected yet
+            if (sheetsWithSlots.length > 0) {
+                setSelectedSheet(current => current || sheetsWithSlots[0]);
             }
         } catch (err) {
             console.error('Error fetching signup sheets:', err);
@@ -72,9 +61,9 @@ const GradingMode = () => {
         } finally {
             setLoading(false);
         }
-    };
+    }, []);
 
-    const fetchCurrentSlot = async () => {
+    const fetchCurrentSlot = useCallback(async () => {
         if (!selectedSheet) return;
         
         try {
@@ -86,7 +75,18 @@ const GradingMode = () => {
             console.error('Error fetching current slot:', err);
             setError(err.response?.data?.message || 'Failed to load current slot');
         }
-    };
+    }, [selectedSheet]);
+
+    useEffect(() => {
+        fetchSignupSheets();
+    }, [fetchSignupSheets]);
+
+    // Load current slot when sheet is selected
+    useEffect(() => {
+        if (selectedSheet) {
+            fetchCurrentSlot();
+        }
+    }, [selectedSheet, fetchCurrentSlot]);
 
     const handleNavigateSlot = async (direction) => {
         if (!selectedSheet || !currentSlot || navigating) return;
