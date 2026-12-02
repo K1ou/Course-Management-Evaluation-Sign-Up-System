@@ -1,0 +1,406 @@
+/* Audit History Modal - Phase 5 Styles */
+
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.6);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    padding: 1rem;
+}
+
+.audit-modal-box {
+    background: white;
+    border-radius: 8px;
+    max-width: 800px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+}
+
+/* ============================================================================
+ * Modal Header
+ * ============================================================================ */
+.audit-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.5rem;
+    border-bottom: 1px solid #e0e0e0;
+    background: #f8f9fa;
+}
+
+.audit-modal-header h3 {
+    margin: 0;
+    font-size: 1.5rem;
+    color: #333;
+}
+
+.close-btn {
+    background: none;
+    border: none;
+    font-size: 2rem;
+    color: #666;
+    cursor: pointer;
+    padding: 0;
+    width: 2rem;
+    height: 2rem;
+    line-height: 1;
+    transition: color 0.2s ease;
+}
+
+.close-btn:hover {
+    color: #333;
+}
+
+/* ============================================================================
+ * Modal Content
+ * ============================================================================ */
+.audit-modal-content {
+    padding: 1.5rem;
+}
+
+/* Loading and Error States */
+.loading-state,
+.error-state {
+    text-align: center;
+    padding: 2rem;
+}
+
+.loading-state p {
+    font-size: 1.1rem;
+    color: #666;
+}
+
+.error-state {
+    background: #fee;
+    border: 1px solid #fcc;
+    border-radius: 4px;
+    color: #c33;
+}
+
+/* Student Information Section */
+.student-info-section {
+    margin-bottom: 1.5rem;
+    padding: 1rem;
+    background: #f8f9fa;
+    border-radius: 4px;
+}
+
+.student-info-section h4 {
+    margin: 0 0 0.8rem 0;
+    font-size: 1.1rem;
+    color: #333;
+}
+
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 0.8rem;
+}
+
+.info-item {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.info-label {
+    font-weight: 600;
+    color: #666;
+}
+
+.info-value {
+    color: #333;
+}
+
+/* ============================================================================
+ * Grade Details Section
+ * ============================================================================ */
+.grade-details-section {
+    margin-bottom: 1.5rem;
+    padding: 1rem;
+    background: #f8f9fa;
+    border-left: 4px solid #333;
+    border-radius: 4px;
+}
+
+.grade-details-section h4 {
+    margin: 0 0 0.8rem 0;
+    font-size: 1.1rem;
+    color: #333;
+}
+
+.grade-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 1rem;
+}
+
+.grade-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0.8rem;
+    background: white;
+    border-radius: 4px;
+}
+
+.grade-item span {
+    font-size: 0.85rem;
+    color: #666;
+    margin-bottom: 0.4rem;
+}
+
+.grade-item strong {
+    font-size: 1.5rem;
+    color: #333;
+}
+
+.grade-item.final strong {
+    color: #333;
+    font-size: 1.8rem;
+}
+
+/* ============================================================================
+ * Audit Information Section - Test 3.q.ii
+ * ============================================================================ */
+.audit-info-section {
+    margin-bottom: 1.5rem;
+    padding: 1rem;
+    background: #fff3cd;
+    border-left: 4px solid #ffc107;
+    border-radius: 4px;
+}
+
+.audit-info-section h4 {
+    margin: 0 0 0.8rem 0;
+    font-size: 1.1rem;
+    color: #856404;
+}
+
+.audit-details {
+    background: white;
+    padding: 1rem;
+    border-radius: 4px;
+}
+
+.audit-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.audit-row:last-child {
+    border-bottom: none;
+}
+
+.audit-label {
+    font-weight: 600;
+    color: #666;
+}
+
+.audit-value {
+    color: #333;
+    font-weight: 500;
+}
+
+/* ============================================================================
+ * Comments Section
+ * ============================================================================ */
+.comments-section {
+    margin-bottom: 1rem;
+}
+
+.comments-section h4 {
+    margin: 0 0 1rem 0;
+    font-size: 1.1rem;
+    color: #333;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.comments-timeline {
+    max-height: 400px;
+    overflow-y: auto;
+    padding-right: 0.5rem;
+}
+
+/* Scrollbar styling */
+.comments-timeline::-webkit-scrollbar {
+    width: 8px;
+}
+
+.comments-timeline::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 4px;
+}
+
+.comments-timeline::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 4px;
+}
+
+.comments-timeline::-webkit-scrollbar-thumb:hover {
+    background: #555;
+}
+
+.comment-entry {
+    display: flex;
+    gap: 1rem;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    background: #f8f9fa;
+    border-radius: 4px;
+    border-left: 3px solid #333;
+}
+
+.comment-number {
+    flex-shrink: 0;
+    width: 2.5rem;
+    height: 2.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #666;
+    color: white;
+    border-radius: 50%;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.comment-content {
+    flex: 1;
+}
+
+.comment-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.comment-author {
+    font-weight: 600;
+    color: #333;
+    font-size: 0.95rem;
+}
+
+.comment-time {
+    font-size: 0.85rem;
+    color: #999;
+}
+
+.comment-text {
+    color: #333;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+}
+
+.no-comments {
+    text-align: center;
+    padding: 2rem;
+    color: #999;
+    font-style: italic;
+}
+
+/* ============================================================================
+ * Modal Footer
+ * ============================================================================ */
+.audit-modal-footer {
+    padding: 1rem 1.5rem;
+    border-top: 1px solid #e0e0e0;
+    background: #f8f9fa;
+    display: flex;
+    justify-content: flex-end;
+}
+
+.btn {
+    padding: 0.7rem 1.5rem;
+    font-size: 1rem;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.btn-close {
+    background: #6c757d;
+    color: white;
+}
+
+.btn-close:hover {
+    background: #545b62;
+    box-shadow: 0 4px 8px rgba(108, 117, 125, 0.3);
+}
+
+/* ============================================================================
+ * Responsive Design
+ * ============================================================================ */
+
+/* Tablet */
+@media (max-width: 768px) {
+    .audit-modal-box {
+        max-width: 95%;
+    }
+
+    .audit-modal-header,
+    .audit-modal-content,
+    .audit-modal-footer {
+        padding: 1rem;
+    }
+
+    .info-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .grade-summary {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .audit-row {
+        flex-direction: column;
+        gap: 0.3rem;
+    }
+
+    .comment-entry {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .comment-number {
+        width: 2rem;
+        height: 2rem;
+        font-size: 0.8rem;
+    }
+}
+
+/* Mobile */
+@media (max-width: 480px) {
+    .audit-modal-header h3 {
+        font-size: 1.2rem;
+    }
+
+    .grade-summary {
+        grid-template-columns: 1fr;
+    }
+
+    .comment-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .comments-timeline {
+        max-height: 300px;
+    }
+}

@@ -1,0 +1,395 @@
+/* Grade Entry Modal - Phase 5 Styles */
+
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.6);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    padding: 1rem;
+}
+
+.grade-modal-box {
+    background: white;
+    border-radius: 8px;
+    max-width: 700px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+}
+
+/* ============================================================================
+ * Modal Header
+ * ============================================================================ */
+.grade-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.5rem;
+    border-bottom: 1px solid #e0e0e0;
+    background: #f8f9fa;
+}
+
+.grade-modal-header h3 {
+    margin: 0;
+    font-size: 1.5rem;
+    color: #333;
+}
+
+.close-btn {
+    background: none;
+    border: none;
+    font-size: 2rem;
+    color: #666;
+    cursor: pointer;
+    padding: 0;
+    width: 2rem;
+    height: 2rem;
+    line-height: 1;
+    transition: color 0.2s ease;
+}
+
+.close-btn:hover {
+    color: #333;
+}
+
+/* ============================================================================
+ * Modal Content
+ * ============================================================================ */
+.grade-modal-content {
+    padding: 1.5rem;
+}
+
+/* Student Information Section */
+.student-info-section {
+    margin-bottom: 1.5rem;
+    padding: 1rem;
+    background: #f8f9fa;
+    border-radius: 4px;
+}
+
+.student-info-section h4 {
+    margin: 0 0 0.8rem 0;
+    font-size: 1.1rem;
+    color: #333;
+}
+
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 0.8rem;
+}
+
+.info-item {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.info-label {
+    font-weight: 600;
+    color: #666;
+}
+
+.info-value {
+    color: #333;
+}
+
+/* ============================================================================
+ * Existing Grade Section - Test 3.o.i
+ * ============================================================================ */
+.existing-grade-section {
+    margin-bottom: 1.5rem;
+    padding: 1rem;
+    background: #f8f9fa;
+    border-left: 4px solid #333;
+    border-radius: 4px;
+}
+
+.existing-grade-section h4 {
+    margin: 0 0 0.8rem 0;
+    font-size: 1.1rem;
+    color: #333;
+}
+
+.grade-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.grade-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0.5rem;
+    background: white;
+    border-radius: 4px;
+}
+
+.grade-item span {
+    font-size: 0.85rem;
+    color: #666;
+    margin-bottom: 0.3rem;
+}
+
+.grade-item strong {
+    font-size: 1.3rem;
+    color: #333;
+}
+
+.grade-item.final strong {
+    color: #333;
+    font-size: 1.5rem;
+}
+
+/* Existing Comments Display */
+.existing-comments {
+    margin-top: 1rem;
+}
+
+.existing-comments > strong {
+    display: block;
+    margin-bottom: 0.5rem;
+    color: #333;
+}
+
+.comments-list {
+    max-height: 200px;
+    overflow-y: auto;
+    background: white;
+    border-radius: 4px;
+    padding: 0.5rem;
+}
+
+.comment-entry {
+    padding: 0.8rem;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.comment-entry:last-child {
+    border-bottom: none;
+}
+
+.comment-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.4rem;
+}
+
+.comment-author {
+    font-weight: 600;
+    color: #333;
+    font-size: 0.9rem;
+}
+
+.comment-time {
+    font-size: 0.85rem;
+    color: #999;
+}
+
+.comment-text {
+    color: #666;
+    font-size: 0.95rem;
+    line-height: 1.5;
+}
+
+/* ============================================================================
+ * Grade Form
+ * ============================================================================ */
+.grade-form h4 {
+    margin: 0 0 1.2rem 0;
+    font-size: 1.1rem;
+    color: #333;
+    padding-bottom: 0.8rem;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.form-group {
+    margin-bottom: 1.2rem;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 0.4rem;
+    font-weight: 600;
+    color: #333;
+    font-size: 0.95rem;
+}
+
+.required {
+    color: #dc3545;
+    font-weight: 700;
+}
+
+.form-group input,
+.form-group textarea {
+    width: 100%;
+    padding: 0.7rem;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 1rem;
+    transition: border-color 0.3s ease;
+    font-family: inherit;
+}
+
+.form-group input:focus,
+.form-group textarea:focus {
+    outline: none;
+    border-color: #333;
+    box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.1);
+}
+
+.input-error {
+    border-color: #dc3545 !important;
+}
+
+.error-text {
+    display: block;
+    color: #dc3545;
+    font-size: 0.85rem;
+    margin-top: 0.3rem;
+}
+
+.help-text {
+    font-size: 0.85rem;
+    color: #666;
+    margin-top: 0.3rem;
+    font-style: italic;
+}
+
+/* Final Mark Display */
+.final-mark-display {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 1rem;
+    background: #f8f9fa;
+    border-radius: 4px;
+    margin-bottom: 1.5rem;
+}
+
+.final-mark-display span {
+    font-size: 1rem;
+    color: #666;
+}
+
+.final-mark-display strong {
+    font-size: 1.8rem;
+    color: #333;
+}
+
+.final-mark-display strong.warning {
+    color: #dc3545;
+}
+
+.warning-badge {
+    padding: 0.3rem 0.8rem;
+    background: #fff3cd;
+    color: #856404;
+    border-radius: 4px;
+    font-size: 0.85rem;
+    border: 1px solid #ffeaa7;
+}
+
+/* ============================================================================
+ * Form Actions
+ * ============================================================================ */
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid #e0e0e0;
+}
+
+.btn {
+    padding: 0.7rem 1.5rem;
+    font-size: 1rem;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.btn-cancel {
+    background: #6c757d;
+    color: white;
+}
+
+.btn-cancel:hover:not(:disabled) {
+    background: #545b62;
+}
+
+.btn-submit {
+    background: #333;
+    color: white;
+}
+
+.btn-submit:hover:not(:disabled) {
+    background: #555;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+/* ============================================================================
+ * Responsive Design
+ * ============================================================================ */
+
+/* Tablet */
+@media (max-width: 768px) {
+    .grade-modal-box {
+        max-width: 95%;
+    }
+
+    .grade-modal-header {
+        padding: 1rem;
+    }
+
+    .grade-modal-content {
+        padding: 1rem;
+    }
+
+    .info-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .grade-summary {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .form-actions {
+        flex-direction: column-reverse;
+    }
+
+    .btn {
+        width: 100%;
+    }
+}
+
+/* Mobile */
+@media (max-width: 480px) {
+    .grade-modal-header h3 {
+        font-size: 1.2rem;
+    }
+
+    .grade-summary {
+        grid-template-columns: 1fr;
+    }
+
+    .final-mark-display {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "Course Sign-Up System",
+  "version": "1.0.0",
+  "description": "A comprehensive web application for managing course enrollments, sign-up sheets, and student-TA interactions. Students can browse available time slots, sign up for sessions, and view their grades. TAs can manage courses, create sign-up sheets, and grade students.",
+  "features": [
+    "User authentication and authorization",
+    "Course and sign-up sheet management",
+    "Student sign-up and scheduling",
+    "TA grading and feedback system",
+    "Real-time availability tracking"
+  ],
+  "contactEmail": "support@course-signup.com",
+  "settings": {
+    "maxSignupsPerSlot": 10,
+    "minSignupHoursAdvance": 1,
+    "minCancelHoursAdvance": 2,
+    "sessionDurationMinutes": 30
+  }
+}

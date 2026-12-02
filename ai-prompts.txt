@@ -1,0 +1,12 @@
+# Record all AI tools and prompts that you used to create substantial amounts of code.
+Prompts : Give me random real case instances of student sign-up sheet for assignments. It should contain: student_id, student_name, email, time slot, grade and others might needs to contain. 
+Tools: chatGPT
+
+Prompts：help me add the error handling
+Tools: chatGPT
+
+Prompts: add some comment to help me organizing and debugging
+Tools: chatGPT
+
+Prompts：add some testcases for me
+Tools: chatGPT
